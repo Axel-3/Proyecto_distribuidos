@@ -76,7 +76,7 @@ El sistema opera con **4 contenedores Docker** comunicados en una red interna:
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://gitlab.com/axel-gutierrez/futstore.git
+git clone https://https://gitlab.com/proyecto_final_distribuidos/FutStore.git
 cd futstore
 
 # 2. Levantar todos los contenedores
