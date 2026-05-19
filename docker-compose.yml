@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: futstore-db
+    environment:
+      POSTGRES_DB: futstore
+      POSTGRES_USER: futuser
+      POSTGRES_PASSWORD: futpass
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U futuser -d futstore"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - futstore-net
+
+  flask-core:
+    build: ./flask-core
+    container_name: futstore-core
+    environment:
+      DB_HOST: db
+      DB_NAME: futstore
+      DB_USER: futuser
+      DB_PASSWORD: futpass
+      JWT_SECRET: futstore_jwt_secret_2026
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - futstore-net
+
+  flask-stats:
+    build: ./flask-stats
+    container_name: futstore-stats
+    environment:
+      DB_HOST: db
+      DB_NAME: futstore
+      DB_USER: futuser
+      DB_PASSWORD: futpass
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - futstore-net
+
+  nginx:
+    build: ./nginx
+    container_name: futstore-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - flask-core
+      - flask-stats
+    networks:
+      - futstore-net
+
+networks:
+  futstore-net:
+    driver: bridge
+
+volumes:
+  db-data:
