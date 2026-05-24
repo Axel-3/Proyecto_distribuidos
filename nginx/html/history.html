@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutStore – Mis Pedidos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+  body { background: #f4f7f4; }
+  .navbar  { background-color: #1b5e20 !important; }
+  .price-tag { color: #f57f17; font-weight: 700; }
+  .badge-completado { background-color: #1b5e20; }
+  .order-header { background: #f8f9fa; cursor: pointer; }
+  .order-header:hover { background: #e9ecef; }
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand text-white fw-bold" href="/index.html"><i class="bi bi-dribbble me-1"></i>FutStore</a>
+    <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto" id="nav-right"></ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <h3 class="fw-bold mb-4"><i class="bi bi-clock-history me-2"></i>Historial de Compras</h3>
+  <div id="alert-box"></div>
+  <div id="orders-container">
+    <div class="text-center py-5"><div class="spinner-border text-success"></div></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!requireAuth()) return;
+  setupNavbar();
+  loadHistory();
+});
+
+async function loadHistory() {
+  const r = await apiFetch('/api/orders/history');
+  if (!r.ok) { showAlert('alert-box', 'Error al cargar el historial.'); return; }
+  renderHistory(r.data);
+}
+
+function renderHistory(orders) {
+  const el = document.getElementById('orders-container');
+
+  if (!orders.length) {
+    el.innerHTML = `<div class="text-center py-5 text-muted">
+      <i class="bi bi-bag-x fs-1 d-block mb-3"></i>
+      <h5>Aún no tienes pedidos</h5>
+      <a href="/index.html" class="btn btn-success mt-2">Ir al Catálogo</a>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = `<p class="text-muted mb-3">${orders.length} pedido(s) realizados</p>
+  <div class="accordion" id="ordersAccordion">
+    ${orders.map((o, i) => {
+      const items = typeof o.items === 'string' ? JSON.parse(o.items) : o.items;
+      return `
+      <div class="accordion-item mb-3 shadow-sm border">
+        <h2 class="accordion-header">
+          <button class="accordion-button ${i > 0 ? 'collapsed' : ''} order-header"
+                  type="button" data-bs-toggle="collapse"
+                  data-bs-target="#order-${o.id}" aria-expanded="${i===0}">
+            <div class="d-flex justify-content-between w-100 pe-3 align-items-center">
+              <div>
+                <span class="fw-bold me-2">Pedido #${o.id}</span>
+                <span class="badge badge-completado text-white">${o.status}</span>
+              </div>
+              <div class="text-end">
+                <span class="price-tag fs-5">${money(o.total)}</span>
+                <br><span class="text-muted small">${fmtDate(o.created_at)}</span>
+              </div>
+            </div>
+          </button>
+        </h2>
+        <div id="order-${o.id}" class="accordion-collapse collapse ${i===0?'show':''}"
+             data-bs-parent="#ordersAccordion">
+          <div class="accordion-body p-0">
+            <table class="table table-sm mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Playera</th>
+                  <th class="text-center">Talla</th>
+                  <th class="text-center">Cant.</th>
+                  <th class="text-end">Precio Unit.</th>
+                  <th class="text-end">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(it => `
+                <tr>
+                  <td>${it.name}</td>
+                  <td class="text-center"><span class="badge bg-secondary">${it.size}</span></td>
+                  <td class="text-center">${it.quantity}</td>
+                  <td class="text-end">${money(it.unit_price)}</td>
+                  <td class="text-end fw-bold">${money(parseFloat(it.unit_price) * it.quantity)}</td>
+                </tr>`).join('')}
+              </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <td colspan="4" class="text-end fw-bold">Total:</td>
+                  <td class="text-end fw-bold price-tag">${money(o.total)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+</script>
+</body>
+</html>
