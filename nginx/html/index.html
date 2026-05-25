@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutStore – Catálogo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<style>
+  :root { --green: #1b5e20; --gold: #f57f17; }
+  body { background: #f4f7f4; }
+  .navbar { background-color: var(--green) !important; }
+  .hero   { background: linear-gradient(135deg, var(--green), #388e3c); color: #fff; padding: 2.5rem 0; }
+  .card-product { transition: transform .2s, box-shadow .2s; border: none; }
+  .card-product:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,.15) !important; }
+  .badge-liga { background-color: var(--green); }
+  .price-tag  { color: var(--gold); font-weight: 700; }
+  .btn-cart   { background-color: var(--green); border-color: var(--green); color: #fff; }
+  .btn-cart:hover { background-color: #145214; color: #fff; }
+  .btn-size   { border-color: #ccc; min-width: 50px; }
+  .btn-size.selected { background-color: var(--green); color: #fff; border-color: var(--green); }
+  .img-fallback { background: var(--green); color: #fff; display: flex; flex-direction: column;
+                  align-items: center; justify-content: center; height: 200px; font-size: .85em; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand text-white fw-bold fs-4" href="/index.html"><i class="bi bi-dribbble me-2"></i>FutStore</a>
+    <button class="navbar-toggler border-light" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto" id="nav-right"></ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container text-center">
+    <h1 class="fw-bold mb-1"><i class="bi bi-trophy me-2"></i>FutStore</h1>
+    <p class="mb-0 opacity-75">La mejor plataforma distribuida de playeras de fútbol</p>
+  </div>
+</div>
+
+<!-- FILTROS -->
+<div class="container mt-4">
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h6 class="mb-3 fw-bold text-muted"><i class="bi bi-funnel me-1"></i>FILTRAR CATÁLOGO</h6>
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <input type="text" class="form-control" id="f-team" placeholder="Equipo (ej. Barcelona, América)">
+        </div>
+        <div class="col-6 col-md-3">
+          <select class="form-select" id="f-liga">
+            <option value="">Todas las ligas</option>
+            <option value="LaLiga">LaLiga</option>
+            <option value="Premier League">Premier League</option>
+            <option value="Liga MX">Liga MX</option>
+            <option value="Bundesliga">Bundesliga</option>
+            <option value="Ligue 1">Ligue 1</option>
+            <option value="Serie A">Serie A</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" id="f-talla">
+            <option value="">Todas las tallas</option>
+            <option>S</option><option>M</option><option>L</option><option>XL</option>
+          </select>
+        </div>
+        <div class="col-8 col-md-2">
+          <button class="btn btn-cart w-100" onclick="applyFilter()"><i class="bi bi-search me-1"></i>Buscar</button>
+        </div>
+        <div class="col-4 col-md-1">
+          <button class="btn btn-outline-secondary w-100" onclick="clearFilter()" title="Limpiar"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID DE PRODUCTOS -->
+  <div id="products-container">
+    <div class="text-center py-5">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="mt-2 text-muted">Cargando catálogo...</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Agregar al Carrito -->
+<div class="modal fade" id="cartModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#1b5e20; color:#fff;">
+        <h5 class="modal-title"><i class="bi bi-cart-plus me-2"></i>Agregar al Carrito</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-alert"></div>
+        <div class="d-flex gap-3 mb-3">
+          <div id="modal-img-wrap" style="width:80px; height:100px; overflow:hidden; border-radius:6px; flex-shrink:0;"></div>
+          <div>
+            <div class="badge badge-liga text-white mb-1" id="modal-liga"></div>
+            <h6 class="mb-0" id="modal-name"></h6>
+            <p class="text-muted small mb-1" id="modal-team"></p>
+            <p class="fw-bold fs-5 price-tag mb-0" id="modal-price"></p>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Talla:</label>
+          <div id="modal-sizes" class="d-flex gap-2 flex-wrap"></div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold">Cantidad:</label>
+          <input type="number" class="form-control" id="modal-qty" value="1" min="1" max="10" style="width:90px;">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-cart" onclick="confirmAdd()">
+          <i class="bi bi-cart-plus me-1"></i>Agregar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+let productsMap  = {};
+let currentId    = null;
+let selectedSize = null;
+let modal;
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupNavbar();
+  modal = new bootstrap.Modal(document.getElementById('cartModal'));
+  loadProducts('/api/catalog');
+});
+
+async function loadProducts(url) {
+  try {
+    const res = await fetch(url);
+    const products = await res.json();
+    productsMap = {};
+    products.forEach(p => { productsMap[p.id] = p; });
+    renderProducts(products);
+  } catch (err) {
+    document.getElementById('products-container').innerHTML =
+      '<div class="alert alert-danger">Error al cargar el catálogo. ¿Están los contenedores corriendo?</div>';
+  }
+}
+
+function renderProducts(products) {
+  const el = document.getElementById('products-container');
+  if (!products.length) {
+    el.innerHTML = `<div class="text-center py-5 text-muted">
+      <i class="bi bi-search fs-1 d-block mb-2"></i>Sin resultados para esos filtros.
+    </div>`;
+    return;
+  }
+  el.innerHTML = `<p class="text-muted mb-3">${products.length} playera(s) encontrada(s)</p>
+  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-5">
+    ${products.map(p => `
+    <div class="col">
+      <div class="card card-product h-100 shadow-sm">
+        <div style="height:200px; position:relative; overflow:hidden;">
+          <img src="${p.image_url}" alt="${p.team}"
+               style="width:100%;height:100%;object-fit:cover;"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="img-fallback" style="display:none;position:absolute;inset:0;">
+            <i class="bi bi-trophy fs-2 mb-1"></i>${p.team}
+          </div>
+        </div>
+        <div class="card-body d-flex flex-column p-3">
+          <span class="badge badge-liga text-white mb-1" style="width:fit-content;">${p.liga}</span>
+          <h6 class="card-title mb-0 lh-sm">${p.name}</h6>
+          <p class="text-muted small mb-2">${p.team}</p>
+          <div class="mt-auto">
+            <p class="price-tag fs-5 mb-2">${money(p.price)}</p>
+            <button class="btn btn-cart btn-sm w-100" onclick="openModal(${p.id})">
+              <i class="bi bi-cart-plus me-1"></i>Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+async function openModal(productId) {
+  if (!getToken()) { window.location.href = '/login.html'; return; }
+  currentId    = productId;
+  selectedSize = null;
+  const p = productsMap[productId];
+
+  document.getElementById('modal-liga').textContent  = p.liga;
+  document.getElementById('modal-name').textContent  = p.name;
+  document.getElementById('modal-team').textContent  = p.team;
+  document.getElementById('modal-price').textContent = money(p.price);
+  document.getElementById('modal-alert').innerHTML   = '';
+  document.getElementById('modal-qty').value         = 1;
+  document.getElementById('modal-img-wrap').innerHTML =
+    `<img src="${p.image_url}" style="width:100%;height:100%;object-fit:cover;"
+          onerror="this.style.background='#1b5e20';">`;
+
+  const res  = await fetch(`/api/catalog/${productId}`);
+  const data = await res.json();
+  document.getElementById('modal-sizes').innerHTML = data.sizes.map(s =>
+    `<button class="btn btn-size btn-sm ${s.stock===0?'disabled opacity-50':''}"
+             onclick="selectSize(this,'${s.size}')">${s.size}
+      <span class="d-block" style="font-size:.65em;color:#888;">${s.stock} disp.</span>
+    </button>`
+  ).join('');
+
+  modal.show();
+}
+
+function selectSize(btn, size) {
+  document.querySelectorAll('.btn-size').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSize = size;
+}
+
+async function confirmAdd() {
+  if (!selectedSize) {
+    showAlert('modal-alert', 'Selecciona una talla primero.', 'warning');
+    return;
+  }
+  const qty = parseInt(document.getElementById('modal-qty').value) || 1;
+  const r   = await apiFetch('/api/cart', {
+    method: 'POST',
+    body: JSON.stringify({ product_id: currentId, size: selectedSize, quantity: qty })
+  });
+  if (r.ok) {
+    modal.hide();
+    showToast('¡Playera agregada al carrito!');
+  } else {
+    showAlert('modal-alert', r.data.error || 'Error al agregar', 'danger');
+  }
+}
+
+async function applyFilter() {
+  const team  = document.getElementById('f-team').value.trim();
+  const liga  = document.getElementById('f-liga').value;
+  const talla = document.getElementById('f-talla').value;
+  const p     = new URLSearchParams();
+  if (team)  p.set('team',  team);
+  if (liga)  p.set('liga',  liga);
+  if (talla) p.set('talla', talla);
+  document.getElementById('products-container').innerHTML =
+    '<div class="text-center py-5"><div class="spinner-border text-success"></div></div>';
+  loadProducts('/api/catalog/filter?' + p.toString());
+}
+
+function clearFilter() {
+  document.getElementById('f-team').value  = '';
+  document.getElementById('f-liga').value  = '';
+  document.getElementById('f-talla').value = '';
+  loadProducts('/api/catalog');
+}
+</script>
+</body>
+</html>
