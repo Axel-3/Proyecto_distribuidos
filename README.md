@@ -1,7 +1,7 @@
-# FutStore 🏆
+# FutStore
 **Plataforma Distribuida de E-commerce para Venta de Playeras de Fútbol**
 
-> Proyecto Final — Sistemas Distribuidos 2026-2  
+> Proyecto final de Sistemas Distribuidos, semestre 2026-2  
 > Profesora: Yasmine Macedo Reza  
 > Facultad de Ingeniería, UNAM
 
@@ -32,7 +32,7 @@ El sistema opera con **4 contenedores Docker** comunicados en una red interna:
                       │ HTTP :80
                       ▼
 ┌─────────────────────────────────────────────────────────────┐
-│          Contenedor 1 — Nginx (Proxy Inverso)               │
+│          Contenedor 1: Nginx (Proxy Inverso)                │
 │     Sirve el frontend estático y enruta las peticiones      │
 │                                                             │
 │   /api/*   ──────────────────────────────────►  :5000      │
@@ -66,7 +66,7 @@ El sistema opera con **4 contenedores Docker** comunicados en una red interna:
 
 ## Requisitos Previos
 
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) — incluye Docker y Docker Compose
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), que incluye Docker y Docker Compose
 - Git (solo para clonar el repositorio)
 - Navegador web moderno (Chrome, Firefox, Edge)
 
@@ -76,8 +76,8 @@ El sistema opera con **4 contenedores Docker** comunicados en una red interna:
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://https://gitlab.com/proyecto_final_distribuidos/FutStore.git
-cd futstore
+git clone https://github.com/Axel-3/Proyecto_distribuidos.git
+cd Proyecto_distribuidos
 
 # 2. Levantar todos los contenedores
 docker compose up --build
@@ -101,7 +101,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 
 ---
 
-## Guía de Usuario — Casos de Uso
+## Guía de Usuario: Casos de Uso
 
 ### Módulo 1 · Gestión de Usuarios *(Nancy)*
 
@@ -114,7 +114,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
    - **Contraseña:** mínimo 6 caracteres
    - **Confirmar contraseña:** repetir la misma
 3. Clic en **"Registrarse"**
-4. ✅ El sistema redirige automáticamente al catálogo con la sesión iniciada
+4. El sistema redirige automáticamente al catálogo con la sesión iniciada
 
 > Endpoint llamado: `POST /api/auth/register`
 
@@ -125,7 +125,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 1. Ir a **http://localhost/login.html**
 2. Ingresar email y contraseña registrados
 3. Clic en **"Entrar"**
-4. ✅ El sistema redirige al catálogo; la navbar muestra tu nombre y opciones de usuario
+4. El sistema redirige al catálogo; la navbar muestra tu nombre y opciones de usuario
 
 > Endpoint llamado: `POST /api/auth/login`
 
@@ -136,7 +136,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 #### CU-03 · Consultar catálogo global
 
 1. Ir a **http://localhost** (o hacer clic en "Catálogo" en la navbar)
-2. ✅ Se muestran todas las playeras disponibles en tarjetas con foto, equipo, liga y precio
+2. Se muestran todas las playeras disponibles en tarjetas con foto, equipo, liga y precio
 3. No requiere iniciar sesión
 
 > Endpoint llamado: `GET /api/catalog`
@@ -150,7 +150,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
    - **Liga:** seleccionar del menú (LaLiga, Premier League, Liga MX…)
    - **Talla:** seleccionar S, M, L o XL
 2. Clic en **"Buscar"**
-3. ✅ La cuadrícula se actualiza mostrando solo las playeras que coinciden
+3. La cuadrícula se actualiza mostrando solo las playeras que coinciden
 4. Clic en **"✕"** para limpiar los filtros y ver todo de nuevo
 
 > Endpoint llamado: `GET /api/catalog/filter?team=&liga=&talla=`
@@ -159,7 +159,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 
 ### Módulo 3 · Carrito de Compras *(Axel)*
 
-> ⚠️ Requiere haber iniciado sesión.
+> **Nota:** Requiere haber iniciado sesión.
 
 #### CU-05 · Agregar producto al carrito
 
@@ -169,7 +169,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
    - Seleccionar la **talla** deseada (se muestra el stock disponible)
    - Ajustar la **cantidad** si es necesario
 4. Clic en **"Agregar"**
-5. ✅ Aparece una notificación de confirmación en la esquina inferior
+5. Aparece una notificación de confirmación en la esquina inferior
 
 > Endpoint llamado: `POST /api/cart`
 
@@ -179,8 +179,8 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 
 1. Ir a **http://localhost/cart.html** (o clic en "Carrito" en la navbar)
 2. La tabla muestra todos los productos agregados con subtotales
-3. Clic en el **ícono de basura** 🗑️ en la fila del producto a eliminar
-4. ✅ El producto desaparece y el total se actualiza automáticamente
+3. Clic en el **ícono de basura** en la fila del producto a eliminar
+4. El producto desaparece y el total se actualiza automáticamente
 
 > Endpoint llamado: `DELETE /api/cart/<id>`
 
@@ -188,7 +188,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 
 ### Módulo 4 · Procesamiento de Pedidos *(Samuel)*
 
-> ⚠️ Requiere haber iniciado sesión y tener al menos un producto en el carrito.
+> **Nota:** Requiere haber iniciado sesión y tener al menos un producto en el carrito.
 
 #### CU-07 · Realizar Checkout
 
@@ -196,7 +196,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 2. Verificar que el carrito tenga los productos deseados
 3. Clic en **"Proceder al Checkout"**
 4. En el modal de confirmación, revisar el total y clic en **"Confirmar Compra"**
-5. ✅ El sistema procesa el pedido, descuenta el stock y vacía el carrito
+5. El sistema procesa el pedido, descuenta el stock y vacía el carrito
 6. Redirige automáticamente al historial de compras
 
 > Endpoint llamado: `POST /api/orders/checkout`
@@ -206,7 +206,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 #### CU-08 · Consultar historial de compras
 
 1. Ir a **http://localhost/history.html** (o clic en "Mis Pedidos" en la navbar)
-2. ✅ Se muestra la lista de todos los pedidos realizados, del más reciente al más antiguo
+2. Se muestra la lista de todos los pedidos realizados, del más reciente al más antiguo
 3. Hacer clic en cualquier pedido para expandirlo y ver el detalle de los artículos
 
 > Endpoint llamado: `GET /api/orders/history`
@@ -215,7 +215,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 
 ### Módulo 5 · Administración de Inventario *(Arturo)*
 
-> ⚠️ Requiere iniciar sesión como **administrador** (`admin@futstore.com` / `admin123`).
+> **Nota:** Requiere iniciar sesión como **administrador** (`admin@futstore.com` / `admin123`).
 
 #### CU-09 · Registrar nueva playera
 
@@ -230,7 +230,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
    - **URL de imagen:** pegar una URL de imagen (opcional)
    - **Tallas y Stock:** indicar cuántas unidades hay de cada talla (S, M, L, XL)
 5. Clic en **"Registrar Playera"**
-6. ✅ Mensaje de confirmación con el ID asignado; la playera ya aparece en el catálogo
+6. Mensaje de confirmación con el ID asignado; la playera ya aparece en el catálogo
 
 > Endpoint llamado: `POST /api/admin/products`
 
@@ -245,7 +245,7 @@ Para detener: `Ctrl + C`, luego `docker compose down`
    - Cambiar el **precio** si es necesario
    - Actualizar el **stock** de cada talla (solo los valores que quieras cambiar)
 5. Clic en **"Guardar Cambios"**
-6. ✅ Los cambios se aplican inmediatamente; se refleja en el catálogo y en el stock
+6. Los cambios se aplican inmediatamente; se refleja en el catálogo y en el stock
 
 > Endpoint llamado: `PUT /api/admin/products/<id>`
 
@@ -254,15 +254,15 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 ### Módulo 6 · Estadísticas y Reportes *(Denisse)*
 
 > Este módulo es atendido por el **microservicio Flask Stats** (contenedor separado en puerto 5001).  
-> ⚠️ Requiere haber iniciado sesión.
+> **Nota:** Requiere haber iniciado sesión.
 
 #### CU-11 · Consultar Top Ventas
 
 1. Ir a **http://localhost/stats.html** (clic en "Stats" en la navbar)
 2. La sección **"Top Playeras más Vendidas"** carga automáticamente
-3. Se muestra un ranking con barra de progreso y medallas 🥇🥈🥉
+3. Se muestra un ranking con barra de progreso y medallas para los tres primeros
 4. Usar el menú **"Mostrar"** para cambiar entre top 5, 10 o 15
-5. ✅ Cada fila muestra: posición, playera, equipo, liga, precio, unidades vendidas e ingresos generados
+5. Cada fila muestra: posición, playera, equipo, liga, precio, unidades vendidas e ingresos generados
 
 > Endpoint llamado: `GET /stats/top-ventas?limit=10`
 
@@ -271,17 +271,17 @@ Para detener: `Ctrl + C`, luego `docker compose down`
 #### CU-12 · Generar reporte de ingresos
 
 1. En **http://localhost/stats.html**, ir a la sección **"Reporte de Ingresos"**
-2. Opción A — Ver todo el período: clic en **"Todo el período"** (sin fechas)
-3. Opción B — Filtrar por fechas:
+2. Opción A, ver todo el período: clic en **"Todo el período"** (sin fechas)
+3. Opción B, filtrar por fechas:
    - Seleccionar fecha de inicio en **"Desde"**
    - Seleccionar fecha de fin en **"Hasta"**
    - Clic en **"Consultar"**
-4. ✅ Se muestran 4 tarjetas de resumen:
-   - **Pedidos totales** — número de órdenes procesadas
-   - **Ingresos totales** — suma de todos los pedidos en el período
-   - **Ticket promedio** — valor promedio por pedido
-   - **Clientes únicos** — usuarios distintos que compraron
-5. ✅ Debajo, una tabla con el desglose mes a mes
+4. Se muestran 4 tarjetas de resumen:
+   - **Pedidos totales:** número de órdenes procesadas
+   - **Ingresos totales:** suma de todos los pedidos en el período
+   - **Ticket promedio:** valor promedio por pedido
+   - **Clientes únicos:** usuarios distintos que compraron
+5. Debajo, una tabla con el desglose mes a mes
 
 > Endpoint llamado: `GET /stats/ingresos?from=2024-01-01&to=2024-12-31`
 
@@ -310,7 +310,7 @@ Secuencia recomendada para demostrar todos los casos de uso de principio a fin:
 
 ## Referencia de Endpoints
 
-### Flask Core API — Puerto 5000
+### Flask Core API, puerto 5000
 
 | Método | Endpoint | Descripción | Auth |
 |---|---|---|---|
@@ -328,7 +328,7 @@ Secuencia recomendada para demostrar todos los casos de uso de principio a fin:
 | POST | `/api/admin/products` | Crear producto (admin) | Admin |
 | PUT | `/api/admin/products/<id>` | Actualizar producto (admin) | Admin |
 
-### Flask Stats Microservice — Puerto 5001
+### Flask Stats Microservice, puerto 5001
 
 | Método | Endpoint | Descripción |
 |---|---|---|
@@ -369,11 +369,11 @@ docker compose up --build flask-stats
 ## Estructura del Proyecto
 
 ```
-futstore/
+Proyecto_distribuidos/
 ├── docker-compose.yml          # Orquestación de contenedores
 ├── db/
 │   └── init.sql                # Schema y datos de prueba
-├── flask-core/                 # Contenedor 2 — API principal
+├── flask-core/                 # Contenedor 2: API principal
 │   ├── app.py                  # Punto de entrada y registro de blueprints
 │   ├── utils.py                # Conexión BD y autenticación JWT
 │   └── routes/
@@ -382,9 +382,9 @@ futstore/
 │       ├── cart.py             # Módulo 3: Carrito (Axel)
 │       ├── orders.py           # Módulo 4: Pedidos (Samuel)
 │       └── admin.py            # Módulo 5: Admin (Arturo)
-├── flask-stats/                # Contenedor 4 — Microservicio estadísticas
+├── flask-stats/                # Contenedor 4: microservicio de estadísticas
 │   └── app.py                  # Módulo 6: Estadísticas (Denisse)
-└── nginx/                      # Contenedor 1 — Proxy inverso y frontend
+└── nginx/                      # Contenedor 1: proxy inverso y frontend
     ├── nginx.conf
     └── html/
         ├── index.html          # Catálogo principal
